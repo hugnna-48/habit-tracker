@@ -75,11 +75,14 @@ class HabitUpdate(BaseModel):
 
     name: str | None = Field(default=None, min_length=1, max_length=120)
     unit: str | None = Field(default=None, max_length=30)
+    created_date: date | None = None
 
     @model_validator(mode="after")
-    def name_not_null(self) -> Self:
+    def non_null_fields(self) -> Self:
         if "name" in self.model_fields_set and self.name is None:
             raise ValueError("name không được null")
+        if "created_date" in self.model_fields_set and self.created_date is None:
+            raise ValueError("created_date không được null")
         return self
 
 

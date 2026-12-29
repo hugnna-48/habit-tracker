@@ -71,10 +71,13 @@ def get_habit(
 
 @app.patch("/habits/{habit_id}", response_model=schemas.HabitOut)
 def update_habit(
-    habit_id: int, data: schemas.HabitUpdate, db: Session = Depends(get_db)
+    habit_id: int,
+    data: schemas.HabitUpdate,
+    db: Session = Depends(get_db),
+    today: date = Depends(services.get_today),
 ):
     habit = services.get_habit_or_404(db, habit_id)
-    return services.to_out(services.update_habit(db, habit, data))
+    return services.to_out(services.update_habit(db, habit, data, today))
 
 
 @app.put("/habits/{habit_id}/schedule", response_model=schemas.HabitDetail)

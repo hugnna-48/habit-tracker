@@ -28,17 +28,25 @@ export interface Habit {
   streak_unit: StreakUnit
 }
 
+export interface ScheduleInput {
+  frequency_type: FrequencyType
+  weekdays?: number[]
+  times_per_week?: number
+  target_value?: number
+}
+
 export interface HabitInput {
   name: string
   type: HabitType
   unit?: string
   created_date?: string
-  schedule: {
-    frequency_type: FrequencyType
-    weekdays?: number[]
-    times_per_week?: number
-    target_value?: number
-  }
+  schedule: ScheduleInput
+}
+
+export interface HabitUpdateInput {
+  name?: string
+  unit?: string
+  created_date?: string
 }
 
 export interface CheckIn {
@@ -188,6 +196,12 @@ export const listHabits = (status?: HabitStatus) =>
 
 export const createHabit = (input: HabitInput) =>
   request<Habit>('/habits', { method: 'POST', body: JSON.stringify(input) })
+
+export const updateHabit = (id: number, input: HabitUpdateInput) =>
+  request<Habit>(`/habits/${id}`, { method: 'PATCH', body: JSON.stringify(input) })
+
+export const changeSchedule = (id: number, input: ScheduleInput) =>
+  request<Habit>(`/habits/${id}/schedule`, { method: 'PUT', body: JSON.stringify(input) })
 
 export const pauseHabit = (id: number, startDate?: string) =>
   request<Habit>(`/habits/${id}/pause`, {

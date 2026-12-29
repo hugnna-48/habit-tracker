@@ -4,6 +4,7 @@ import {
   type Habit, type HabitStatus,
 } from './api'
 import CalendarView from './CalendarView'
+import { isoToday } from './dateUtils'
 import HabitForm from './HabitForm'
 import HabitList from './HabitList'
 import StatsView from './StatsView'
@@ -22,11 +23,6 @@ const TABS: [Tab, string][] = [
   ['calendar', 'Lịch'],
   ['stats', 'Thống kê'],
 ]
-
-function isoToday(): string {
-  const n = new Date()
-  return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`
-}
 
 export default function App() {
   const [tab, setTab] = useState<Tab>('today')
@@ -127,6 +123,7 @@ export default function App() {
 
             <HabitList
               habits={habits}
+              onUpdated={reload}
               onPause={(id, startDate) => act(() => pauseHabit(id, startDate))}
               onResume={(id) => act(() => resumeHabit(id))}
               onDelete={(id) => act(() => deleteHabit(id))}
