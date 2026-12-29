@@ -8,6 +8,7 @@ import {
   type Habit,
   type HabitStats,
 } from './api'
+import { formatDate, formatMonth } from './dateUtils'
 
 const STYLE: Record<DayState, string> = {
   done: 'bg-emerald-500 text-white',
@@ -103,7 +104,7 @@ export default function CalendarView({
           {habits.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}
         </select>
         <button onClick={() => setMonth(shift(month, -1))} className="rounded border px-2 py-1" aria-label="Tháng trước">‹</button>
-        <span className="w-20 text-center text-sm font-medium">{month}</span>
+        <span className="w-20 text-center text-sm font-medium">{formatMonth(month)}</span>
         <button onClick={() => setMonth(shift(month, 1))} className="rounded border px-2 py-1" aria-label="Tháng sau">›</button>
       </div>
 
@@ -149,7 +150,7 @@ export default function CalendarView({
                 type="button"
                 data-state={d.state}
                 onClick={() => onSelectDate(d.date)}
-                title={`${d.date}: ${d.state}${d.target ? ` (${d.progress}/${d.target})` : ''} — bấm để mở ngày này`}
+                title={`${formatDate(d.date)}: ${d.state}${d.target ? ` (${d.progress}/${d.target})` : ''} — bấm để mở ngày này`}
                 className={`flex aspect-square cursor-pointer items-center justify-center rounded text-sm transition hover:ring-2 hover:ring-indigo-400 ${STYLE[d.state]}`}
               >
                 {Number(d.date.slice(8))}

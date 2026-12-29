@@ -6,13 +6,9 @@ import {
   type PeriodKind,
   type StatsSummary,
 } from './api'
+import { formatDate, formatMonth, isoToday } from './dateUtils'
 
 const WEEKDAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN']
-
-function isoToday(): string {
-  const n = new Date()
-  return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`
-}
 
 function shiftAnchor(anchor: string, period: PeriodKind, delta: number): string {
   const [y, m, d] = anchor.split('-').map(Number)
@@ -89,7 +85,7 @@ export default function StatsView({ selectedId, onSelectHabit }: StatsViewProps)
             ‹
           </button>
           <span className="min-w-44 text-center font-medium" data-testid="period-range">
-            {summary ? `${summary.start} → ${summary.end}` : anchor}
+            {summary ? `${formatDate(summary.start)} → ${formatDate(summary.end)}` : formatDate(anchor)}
           </span>
           <button
             aria-label="Kỳ sau"
@@ -210,12 +206,14 @@ export default function StatsView({ selectedId, onSelectHabit }: StatsViewProps)
                             <div className="flex w-full flex-1 items-end rounded bg-slate-100">
                               <div
                                 data-bucket={b.label}
-                                title={`${b.start} → ${b.end}: ${b.done_count}/${b.due_count}`}
+                                title={`${formatDate(b.start)} → ${formatDate(b.end)}: ${b.done_count}/${b.due_count}`}
                                 className={`w-full rounded transition-all ${b.due_count === 0 ? 'bg-slate-300' : 'bg-emerald-500'}`}
                                 style={{ height: b.due_count > 0 && pct > 0 ? `${Math.max(10, pct)}%` : '3px' }}
                               />
                             </div>
-                            <span className="truncate text-[11px] text-slate-600">{b.label}</span>
+                            <span className="truncate text-[11px] text-slate-600">
+                              {period === 'month' ? formatMonth(b.label) : b.label}
+                            </span>
                           </div>
                         )
                       })}

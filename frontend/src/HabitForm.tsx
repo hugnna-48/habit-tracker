@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { createHabit, type FrequencyType, type HabitType } from './api'
+import DateInput from './DateInput'
+import { isoToday } from './dateUtils'
 
 const DAYS: [number, string][] = [
   [1, 'T2'], [2, 'T3'], [3, 'T4'], [4, 'T5'], [5, 'T6'], [6, 'T7'], [7, 'CN'],
@@ -7,11 +9,6 @@ const DAYS: [number, string][] = [
 
 const input = 'w-full rounded-md border border-slate-300 px-3 py-2'
 const label = 'block text-sm font-medium text-slate-700 mb-1'
-
-function isoToday(): string {
-  const n = new Date()
-  return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`
-}
 
 export default function HabitForm({ onCreated }: { onCreated: () => void }) {
   const todayISO = isoToday()
@@ -124,13 +121,13 @@ export default function HabitForm({ onCreated }: { onCreated: () => void }) {
 
       <div>
         <label className={label} htmlFor="created-date">Ngày bắt đầu theo dõi</label>
-        <input
+        <DateInput
           id="created-date"
-          type="date"
           max={todayISO}
-          className={input}
           value={createdDate}
-          onChange={(e) => setCreatedDate(e.target.value)}
+          onChange={setCreatedDate}
+          className="w-full"
+          buttonClassName="py-2 text-base font-normal text-slate-900"
         />
         <p className="mt-1 text-xs text-slate-500">
           Mặc định là hôm nay; có thể chọn ngày cũ hơn để ghi bù lịch sử.

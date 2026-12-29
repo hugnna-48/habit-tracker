@@ -8,11 +8,8 @@ import {
   type Today,
   type TodayItem,
 } from './api'
-
-function isoToday(): string {
-  const n = new Date()
-  return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`
-}
+import DateInput from './DateInput'
+import { formatDate, isoToday } from './dateUtils'
 
 function shiftDate(iso: string, delta: number): string {
   const [y, m, d] = iso.split('-').map(Number)
@@ -296,12 +293,11 @@ export default function TodayView({ date, onDateChange }: TodayViewProps) {
           >
             ‹
           </button>
-          <input
-            aria-label="Chọn ngày xem"
-            type="date"
+          <DateInput
+            ariaLabel="Chọn ngày xem"
             value={date}
-            onChange={(e) => e.target.value && onDateChange(e.target.value)}
-            className="rounded-md border border-slate-300 px-2.5 py-1 text-sm font-medium text-slate-700"
+            onChange={(v) => v && onDateChange(v)}
+            buttonClassName="px-2.5 py-1"
           />
           <button
             type="button"
@@ -347,7 +343,7 @@ export default function TodayView({ date, onDateChange }: TodayViewProps) {
           <div className="space-y-2 rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
             <div className="flex items-center justify-between text-sm">
               <span className="font-medium text-slate-700">
-                {data.date} · Hoàn thành {data.done_count}/{data.total} ({totalPct}%)
+                {formatDate(data.date)} · Hoàn thành {data.done_count}/{data.total} ({totalPct}%)
               </span>
               <span className="text-xs font-semibold text-indigo-600">{totalPct}%</span>
             </div>
@@ -361,7 +357,7 @@ export default function TodayView({ date, onDateChange }: TodayViewProps) {
 
           {data.items.length === 0 ? (
             <p className="rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">
-              Ngày {data.date} không có việc nào cần làm.
+              Ngày {formatDate(data.date)} không có việc nào cần làm.
             </p>
           ) : (
             <ul className="space-y-3">

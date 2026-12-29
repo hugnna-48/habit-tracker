@@ -128,13 +128,48 @@ def list_habits(db: Session, status: HabitStatus | None) -> list[Habit]:
 # ---------- Ngày 4: sửa và đổi lịch ----------
 
 
-def update_habit(db: Session, habit: Habit, data: schemas.HabitUpdate) -> Habit:
+def update_habit(
+    db: Session, habit: Habit, data: schemas.HabitUpdate, today: date | None = None
+) -> Habit:
     changes = data.model_dump(exclude_unset=True)
     if "unit" in changes:
         if habit.type == HabitType.BINARY and changes["unit"] is not None:
             raise HTTPException(422, "Thói quen nhị phân không có unit")
         if habit.type == HabitType.QUANTITATIVE and not changes["unit"]:
             raise HTTPException(422, "Thói quen định lượng cần unit")
+    if "created_date" in changes:
+        new_start: date = changes["created_date"]
+        cur_today = today or get_today()
+        if new_start > cur_today:
+            raise HTTPException(422, "Ngày bắt đầu theo dõi không được ở tương lai")
+        earliest_checkin = db.scalar(
+            select(func.min(CheckIn.local_date)).where(CheckIn.habit_id == habit.id)
+        )
+        if earliest_checkin is not None and new_start > earliest_checkin:
+            raise HTTPException(
+                422,
+                f"Không thể dời ngày bắt đầu sau ngày đã có check-in ({earliest_checkin.strftime('%d/%m/%Y')})",
+            )
+        if habit.pauses:
+            earliest_pause = min(p.start_date for p in habit.pauses)
+            if new_start > earliest_pause:
+                raise HTTPException(
+                    422,
+                    f"Không thể dời ngày bắt đầu sau kỳ tạm dừng ({earliest_pause.strftime('%d/%m/%Y')})",
+                )
+        if new_start != habit.created_date and habit.schedules:
+            if new_start < habit.created_date:
+                habit.schedules[0].effective_from = new_start
+            else:
+                obsolete = [
+                    s for s in habit.schedules
+                    if s.effective_to is not None and s.effective_to < new_start
+                ]
+                for s in obsolete:
+                    habit.schedules.remove(s)
+                    db.delete(s)
+                if habit.schedules and habit.schedules[0].effective_from < new_start:
+                    habit.schedules[0].effective_from = new_start
     for field, value in changes.items():
         setattr(habit, field, value)
     db.commit()
@@ -187,7 +222,7 @@ def pause_habit(
     if closed_ends and pause_start <= max(closed_ends):
         raise HTTPException(
             422,
-            f"Ngày bắt đầu tạm dừng phải sau kỳ tạm dừng trước đó (sau {max(closed_ends).isoformat()})",
+            f"Ngày bắt đầu tạm dừng phải sau kỳ tạm dừng trước đó (sau {max(closed_ends).strftime('%d/%m/%Y')})",
         )
     habit.status = HabitStatus.PAUSED
     habit.pauses.append(Pause(start_date=pause_start, end_date=None))

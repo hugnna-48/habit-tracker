@@ -125,6 +125,56 @@ def test_patch_unit_rules(client):
     assert client.patch(f"/habits/{water['id']}", json={"unit": "lít"}).json()["unit"] == "lít"
 
 
+def test_patch_created_date_earlier_pulls_first_schedule(client, clock):
+    clock["today"] = date(2026, 11, 10)
+    h = create(client, WATER)  # tạo 10/11
+    r = client.patch(f"/habits/{h['id']}", json={"created_date": "2026-11-05"})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["created_date"] == "2026-11-05"
+    assert body["schedule"]["effective_from"] == "2026-11-05"
+    # Có thể check-in bù ở ngày mới mở rộng
+    ci = client.post(f"/habits/{h['id']}/check-ins", json={"value": 2000, "date": "2026-11-06"})
+    assert ci.status_code == 201
+
+
+def test_patch_created_date_later_trims_old_schedules(client, clock):
+    h = create(client, WATER)  # tạo 01/11
+    clock["today"] = date(2026, 11, 10)
+    client.put(f"/habits/{h['id']}/schedule", json={"frequency_type": "daily", "target_value": 1500})
+    clock["today"] = date(2026, 11, 15)
+    # Dời ngày bắt đầu lên 12/11: phiên bản 01/11–09/11 bị loại bỏ, phiên bản còn lại bắt đầu từ 12/11
+    r = client.patch(f"/habits/{h['id']}", json={"created_date": "2026-11-12"})
+    assert r.status_code == 200
+    detail = client.get(f"/habits/{h['id']}").json()
+    assert detail["created_date"] == "2026-11-12"
+    assert len(detail["schedules"]) == 1
+    assert detail["schedules"][0]["effective_from"] == "2026-11-12"
+    assert detail["schedules"][0]["target_value"] == 1500
+
+
+def test_patch_created_date_rejects_future_checkin_and_pause(client, clock):
+    clock["today"] = date(2026, 11, 10)
+    h = create(client, WATER)  # tạo 10/11
+    assert client.patch(f"/habits/{h['id']}", json={"created_date": None}).status_code == 422
+    assert client.patch(f"/habits/{h['id']}", json={"created_date": "2026-11-11"}).status_code == 422
+
+    # Lùi về 01/11 rồi check-in ngày 05/11 -> không được dời sau 05/11
+    assert client.patch(f"/habits/{h['id']}", json={"created_date": "2026-11-01"}).status_code == 200
+    assert client.post(f"/habits/{h['id']}/check-ins", json={"value": 1000, "date": "2026-11-05"}).status_code == 201
+    assert client.patch(f"/habits/{h['id']}", json={"created_date": "2026-11-06"}).status_code == 422
+    assert client.patch(f"/habits/{h['id']}", json={"created_date": "2026-11-05"}).status_code == 200
+
+    # Tạo thói quen khác có kỳ tạm dừng từ 03/11 -> không được dời sau 03/11
+    clock["today"] = date(2026, 11, 1)
+    g = create(client, GYM)
+    clock["today"] = date(2026, 11, 3)
+    client.post(f"/habits/{g['id']}/pause")
+    clock["today"] = date(2026, 11, 6)
+    assert client.patch(f"/habits/{g['id']}", json={"created_date": "2026-11-04"}).status_code == 422
+    assert client.patch(f"/habits/{g['id']}", json={"created_date": "2026-11-03"}).status_code == 200
+
+
 # ---------- Đổi lịch ----------
 
 
