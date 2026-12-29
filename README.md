@@ -1,9 +1,5 @@
-# README.md *(TẠO FILE MỚI tại `prj/project/README.md`)*
+# README.md
 
-> [!IMPORTANT]
-> Copy toàn bộ phần nội dung bên dưới (từ `# Habit & Goal Tracker` đến hết) và dán vào file mới `prj/project/README.md`.
-
-```markdown
 # Habit & Goal Tracker
 
 Ứng dụng web theo dõi thói quen và mục tiêu cá nhân hỗ trợ đa tần suất (`hằng ngày`, `theo thứ trong tuần`, `N lần/tuần`), hai loại thói quen (`nhị phân` và `định lượng`), quản lý phiên bản lịch theo thời gian, tạm dừng không phá chuỗi, lịch tháng trực quan và thống kê chi tiết.
