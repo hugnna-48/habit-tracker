@@ -34,7 +34,7 @@
 project/
 ├── backend/
 │   ├── alembic/               # Migration cơ sở dữ liệu
-│   ├── tests/                 # 161 test tự động (unit, API, streak, R11, mô phỏng 30 ngày)
+│   ├── tests/                 # 164 test tự động (unit, API, streak, R11, mô phỏng 30 ngày)
 │   ├── database.py            # Kết nối DB (hỗ trợ DATABASE_URL: SQLite / PostgreSQL)
 │   ├── main.py                # 16 REST API endpoints + phục vụ frontend/dist
 │   ├── models.py              # 4 bảng: habits, schedule_versions, check_ins, pauses
@@ -99,7 +99,7 @@ Mở trực tiếp `http://127.0.0.1:8000` (cả Web App và API chạy chung 1 
 
 ```powershell
 cd backend
-# Chạy toàn bộ 161 test tự động (CRUD, engine lịch, check-in, streak, R8/R11, mô phỏng 30 ngày)
+# Chạy toàn bộ 164 test tự động (CRUD, engine lịch, check-in, streak, R8/R11, mô phỏng 30 ngày)
 .\.venv\Scripts\pytest.exe -q
 
 # Chạy kịch bản mô phỏng 30 ngày và in bảng đối chiếu Hệ thống vs. Đáp án tính tay
