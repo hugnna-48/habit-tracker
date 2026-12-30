@@ -44,7 +44,7 @@ interface Props {
   habits: Habit[]
   onUpdated: () => void
   onPause: (id: number, startDate?: string) => void
-  onResume: (id: number) => void
+  onResume: (id: number, resumeDate?: string) => void
   onDelete: (id: number) => void
 }
 
@@ -64,6 +64,10 @@ export default function HabitList({
   const [pauseMode, setPauseMode] = useState<'today' | 'custom'>('today')
   const [pauseDate, setPauseDate] = useState<string>(isoToday)
 
+  const [resumeTarget, setResumeTarget] = useState<Habit | null>(null)
+  const [resumeMode, setResumeMode] = useState<'today' | 'custom'>('today')
+  const [resumeDate, setResumeDate] = useState<string>(isoToday)
+
   const [editTarget, setEditTarget] = useState<Habit | null>(null)
   const [editName, setEditName] = useState('')
   const [editColor, setEditColor] = useState('')
@@ -79,17 +83,18 @@ export default function HabitList({
   const todayISO = isoToday()
 
   useEffect(() => {
-    if (!pauseTarget && !editTarget && paletteOpenId === null) return
+    if (!pauseTarget && !resumeTarget && !editTarget && paletteOpenId === null) return
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         if (paletteOpenId !== null) setPaletteOpenId(null)
         if (pauseTarget) setPauseTarget(null)
+        if (resumeTarget) setResumeTarget(null)
         if (editTarget && !editBusy) setEditTarget(null)
       }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [pauseTarget, editTarget, editBusy, paletteOpenId])
+  }, [pauseTarget, resumeTarget, editTarget, editBusy, paletteOpenId])
 
   function openPauseModal(h: Habit) {
     setPauseTarget(h)
@@ -104,6 +109,21 @@ export default function HabitList({
     const id = pauseTarget.id
     setPauseTarget(null)
     onPause(id, chosen)
+  }
+
+  function openResumeModal(h: Habit) {
+    setResumeTarget(h)
+    setResumeMode('today')
+    setResumeDate(todayISO)
+  }
+
+  function submitResume(e: FormEvent) {
+    e.preventDefault()
+    if (!resumeTarget) return
+    const chosen = resumeMode === 'custom' ? resumeDate : undefined
+    const id = resumeTarget.id
+    setResumeTarget(null)
+    onResume(id, chosen)
   }
 
   function openEditModal(h: Habit) {
@@ -396,7 +416,7 @@ export default function HabitList({
                           type="button"
                           className="cursor-pointer rounded-xl px-3 py-1.5 font-bold text-white transition hover:brightness-110"
                           style={{ backgroundColor: color }}
-                          onClick={() => onResume(h.id)}
+                          onClick={() => openResumeModal(h)}
                         >
                           Tiếp tục
                         </button>
@@ -771,6 +791,113 @@ export default function HabitList({
           </form>
         </div>
       )}
+
+      {/* Modal Tiếp tục thói quen */}
+      {resumeTarget && (() => {
+        const resumeMin = resumeTarget.paused_since ?? resumeTarget.created_date
+        const resumeColor = colorFor(resumeTarget.id)
+        return (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="resume-modal-title"
+            className="anim-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
+            onClick={() => setResumeTarget(null)}
+          >
+            <form
+              onSubmit={submitResume}
+              onClick={(e) => e.stopPropagation()}
+              className="anim-modal-in surface-solid w-full max-w-md space-y-4 rounded-3xl p-6"
+              style={{ borderTop: `4px solid ${resumeColor}` }}
+            >
+              <div>
+                <h2
+                  id="resume-modal-title"
+                  className="text-base font-bold text-[var(--text-primary)]"
+                >
+                  Tiếp tục “{resumeTarget.name}”
+                </h2>
+                <p className="font-prose mt-1 text-xs text-[var(--text-secondary)]">
+                  Chọn ngày bắt đầu hoạt động trở lại. Chọn đúng ngày bắt đầu tạm dừng (
+                  {formatDate(resumeMin)}) sẽ hủy kỳ tạm dừng hiện tại.
+                </p>
+              </div>
+
+              <div className="space-y-2.5">
+                <label className="surface-subtle flex cursor-pointer items-start gap-2.5 rounded-2xl p-3.5 has-[:checked]:border-[var(--accent)]">
+                  <input
+                    type="radio"
+                    name="resume-mode"
+                    checked={resumeMode === 'today'}
+                    onChange={() => setResumeMode('today')}
+                    className="mt-0.5 accent-[var(--accent)]"
+                  />
+                  <div className="text-sm">
+                    <p className="font-semibold text-[var(--text-primary)]">
+                      Tiếp tục từ hôm nay
+                    </p>
+                    <p className="font-prose text-xs text-[var(--text-secondary)]">
+                      Hoạt động lại từ {formatDate(todayISO)}
+                    </p>
+                  </div>
+                </label>
+
+                <label className="surface-subtle flex cursor-pointer items-start gap-2.5 rounded-2xl p-3.5 has-[:checked]:border-[var(--accent)]">
+                  <input
+                    type="radio"
+                    name="resume-mode"
+                    checked={resumeMode === 'custom'}
+                    onChange={() => setResumeMode('custom')}
+                    className="mt-0.5 accent-[var(--accent)]"
+                  />
+                  <div className="w-full space-y-2 text-sm">
+                    <div>
+                      <p className="font-semibold text-[var(--text-primary)]">
+                        Chọn ngày tiếp tục
+                      </p>
+                      <p className="font-prose text-xs text-[var(--text-secondary)]">
+                        Từ {formatDate(resumeMin)} đến {formatDate(todayISO)}
+                      </p>
+                    </div>
+                    {resumeMode === 'custom' && (
+                      <DateInput
+                        ariaLabel="Ngày tiếp tục"
+                        required
+                        min={resumeMin}
+                        max={todayISO}
+                        value={resumeDate}
+                        onChange={setResumeDate}
+                        className="w-full"
+                      />
+                    )}
+                  </div>
+                </label>
+              </div>
+
+              <div className="flex justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setResumeTarget(null)}
+                  className="surface-elevated cursor-pointer rounded-xl px-4 py-2 text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                >
+                  Hủy
+                </button>
+                <button
+                  type="submit"
+                  disabled={
+                    resumeMode === 'custom' &&
+                    (!resumeDate || resumeDate < resumeMin || resumeDate > todayISO)
+                  }
+                  className="cursor-pointer rounded-xl px-4 py-2 text-xs font-bold text-white transition hover:brightness-110 disabled:opacity-50"
+                  style={{ backgroundColor: resumeColor }}
+                >
+                  Xác nhận tiếp tục
+                </button>
+              </div>
+            </form>
+          </div>
+        )
+      })()}
     </>
   )
 }

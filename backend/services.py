@@ -222,19 +222,29 @@ def pause_habit(
     return habit
 
 
-def resume_habit(db: Session, habit: Habit, today: date) -> Habit:
+def resume_habit(
+    db: Session, habit: Habit, today: date, resume_date: date | None = None
+) -> Habit:
     if habit.status != HabitStatus.PAUSED:
         raise HTTPException(409, "Thói quen không ở trạng thái tạm dừng")
+    target_date = resume_date or today
+    if target_date > today:
+        raise HTTPException(422, "Ngày tiếp tục không được ở tương lai")
     open_pause = next((p for p in habit.pauses if p.end_date is None), None)
     if open_pause is not None:
-        if open_pause.start_date >= today:
+        if resume_date is not None and target_date < open_pause.start_date:
+            raise HTTPException(
+                422,
+                f"Ngày tiếp tục không được trước ngày bắt đầu tạm dừng ({open_pause.start_date.strftime('%d/%m/%Y')})",
+            )
+        if open_pause.start_date >= target_date:
             # Tạm dừng và tiếp tục trong cùng một ngày: không có ngày nào bị
             # tạm dừng thật, xóa dòng Pause để không vi phạm end_date >= start_date.
             habit.pauses.remove(open_pause)
             db.delete(open_pause)
         else:
             # end_date = ngày tạm dừng CUỐI CÙNG (bao gồm ngày đó)
-            open_pause.end_date = today - timedelta(days=1)
+            open_pause.end_date = target_date - timedelta(days=1)
     habit.status = HabitStatus.ACTIVE
     db.commit()
     db.refresh(habit)

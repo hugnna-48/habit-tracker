@@ -209,8 +209,11 @@ export const pauseHabit = (id: number, startDate?: string) =>
     ...(startDate ? { body: JSON.stringify({ start_date: startDate }) } : {}),
   })
 
-export const resumeHabit = (id: number) =>
-  request<Habit>(`/habits/${id}/resume`, { method: 'POST' })
+export const resumeHabit = (id: number, resumeDate?: string) =>
+  request<Habit>(`/habits/${id}/resume`, {
+    method: 'POST',
+    ...(resumeDate ? { body: JSON.stringify({ resume_date: resumeDate }) } : {}),
+  })
 
 export const deleteHabit = (id: number) =>
   request<void>(`/habits/${id}`, { method: 'DELETE' })
