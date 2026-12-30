@@ -91,6 +91,14 @@ class PauseCreate(BaseModel):
     start_date: date | None = None
 
 
+class ResumeCreate(BaseModel):
+    """Tùy chọn ngày tiếp tục; bỏ trống = hôm nay (UTC+7)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    resume_date: date | None = None
+
+
 class ScheduleOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

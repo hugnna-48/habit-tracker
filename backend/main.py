@@ -100,11 +100,13 @@ def pause_habit(
 @app.post("/habits/{habit_id}/resume", response_model=schemas.HabitDetail)
 def resume_habit(
     habit_id: int,
+    data: schemas.ResumeCreate | None = Body(default=None),
     db: Session = Depends(get_db),
     today: date = Depends(services.get_today),
 ):
     habit = services.get_habit_or_404(db, habit_id)
-    return services.to_detail(services.resume_habit(db, habit, today))
+    resume_date = data.resume_date if data is not None else None
+    return services.to_detail(services.resume_habit(db, habit, today, resume_date))
 
 
 @app.delete("/habits/{habit_id}", status_code=204)

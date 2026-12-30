@@ -258,7 +258,7 @@ export default function App() {
               habits={habits}
               onUpdated={reload}
               onPause={(id, startDate) => act(() => pauseHabit(id, startDate))}
-              onResume={(id) => act(() => resumeHabit(id))}
+              onResume={(id, resumeDate) => act(() => resumeHabit(id, resumeDate))}
               onDelete={(id) => act(() => deleteHabit(id))}
             />
           </section>

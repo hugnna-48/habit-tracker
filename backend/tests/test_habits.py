@@ -331,6 +331,44 @@ def test_pause_custom_date_overlapping_previous_pause_rejected(client, clock):
     assert client.post(f"/habits/{h['id']}/pause", json={"start_date": "2026-11-06"}).status_code == 200
 
 
+def test_resume_with_custom_past_date_closes_pause_earlier(client, clock):
+    h = create(client, WATER)  # tạo 01/11
+    clock["today"] = date(2026, 11, 5)
+    client.post(f"/habits/{h['id']}/pause")
+    clock["today"] = date(2026, 11, 15)
+    r = client.post(f"/habits/{h['id']}/resume", json={"resume_date": "2026-11-10"})
+    assert r.status_code == 200
+    assert r.json()["status"] == "active"
+    assert r.json()["pauses"] == [
+        {"id": 1, "start_date": "2026-11-05", "end_date": "2026-11-09"}
+    ]
+    # Ngày 10/11 đã hoạt động trở lại nên có thể check-in bù
+    assert client.post(f"/habits/{h['id']}/check-ins", json={"value": 2000, "date": "2026-11-10"}).status_code == 201
+
+
+def test_resume_on_pause_start_date_cancels_pause(client, clock, db_session):
+    h = create(client, GYM)
+    clock["today"] = date(2026, 11, 5)
+    client.post(f"/habits/{h['id']}/pause")
+    clock["today"] = date(2026, 11, 15)
+    r = client.post(f"/habits/{h['id']}/resume", json={"resume_date": "2026-11-05"})
+    assert r.status_code == 200
+    assert r.json()["status"] == "active"
+    assert r.json()["pauses"] == []
+    assert db_session.scalars(select(Pause)).all() == []
+
+
+def test_resume_custom_date_invalid_rejected(client, clock):
+    h = create(client, GYM)
+    clock["today"] = date(2026, 11, 5)
+    client.post(f"/habits/{h['id']}/pause")
+    clock["today"] = date(2026, 11, 10)
+    # Tương lai bị chặn
+    assert client.post(f"/habits/{h['id']}/resume", json={"resume_date": "2026-11-11"}).status_code == 422
+    # Trước ngày bắt đầu tạm dừng (05/11) bị chặn
+    assert client.post(f"/habits/{h['id']}/resume", json={"resume_date": "2026-11-04"}).status_code == 422
+
+
 # ---------- Xóa mềm ----------
 
 

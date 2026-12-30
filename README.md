@@ -1,5 +1,3 @@
-# README.md
-
 # Habit & Goal Tracker
 
 Ứng dụng web theo dõi thói quen và mục tiêu cá nhân hỗ trợ đa tần suất (`hằng ngày`, `theo thứ trong tuần`, `N lần/tuần`), hai loại thói quen (`nhị phân` và `định lượng`), quản lý phiên bản lịch theo thời gian, tạm dừng không phá chuỗi, lịch tháng trực quan và thống kê chi tiết.
@@ -7,10 +5,13 @@
 ## Tính năng chính (R1 – R11)
 
 - **Quản lý thói quen & cấu hình lịch (R1, R2, R3):**
-  - Tạo, sửa, tạm dừng (từ hôm nay hoặc chọn ngày trong quá khứ), tiếp tục và xóa mềm thói quen.
+  - Tạo, chỉnh sửa (tên, đơn vị, mục tiêu, tần suất, ngày bắt đầu theo dõi, màu đại diện), tạm dừng (từ hôm nay hoặc chọn ngày trong quá khứ), tiếp tục (từ hôm nay hoặc chọn ngày tiếp tục; chọn đúng ngày bắt đầu tạm dừng sẽ hủy kỳ tạm dừng đó) và xóa mềm thói quen.
   - Hỗ trợ 2 loại: **Nhị phân** (xong/chưa xong) và **Định lượng** (có đơn vị & mục tiêu ngày, cộng dồn nhiều lần check-in).
   - Hỗ trợ 3 tần suất: **Hằng ngày (`daily`)**, **Theo thứ cố định (`weekdays`)**, và **Số lần/tuần (`times_per_week`)**.
   - Lưu lịch theo phiên bản (`ScheduleVersion` với `effective_from` / `effective_to`), bảo toàn tuyệt đối lịch sử cũ khi đổi lịch hoặc đổi mục tiêu (**R11**).
+- **Trải nghiệm giao diện:**
+  - Hiển thị ngày thống nhất theo chuẩn **`dd/mm/yyyy`** (và tháng **`mm/yyyy`**) trên toàn ứng dụng kèm bộ chọn ngày `DateInput`.
+  - Hỗ trợ **Dark / Light theme**, tùy chỉnh bảng màu đại diện riêng cho từng thói quen và bật/tắt nhanh panel **Thống kê** ngay cạnh màn hình Hôm nay.
 - **Danh sách Hôm nay & Check-in (R4, R5, R10):**
   - Tự động tính đúng danh sách việc cần làm theo ngày (`GET /today?date=YYYY-MM-DD`), hỗ trợ chọn ngày để xem/ghi bù quá khứ.
   - Đánh dấu xong/hoàn tác nhanh (nhị phân) hoặc cộng nhanh theo thang `1-2-5` / nhập tay và xóa từng lần check-in (định lượng).
@@ -34,7 +35,7 @@
 project/
 ├── backend/
 │   ├── alembic/               # Migration cơ sở dữ liệu
-│   ├── tests/                 # 164 test tự động (unit, API, streak, R11, mô phỏng 30 ngày)
+│   ├── tests/                 # 167 test tự động (unit, API, streak, R11, mô phỏng 30 ngày)
 │   ├── database.py            # Kết nối DB (hỗ trợ DATABASE_URL: SQLite / PostgreSQL)
 │   ├── main.py                # 16 REST API endpoints + phục vụ frontend/dist
 │   ├── models.py              # 4 bảng: habits, schedule_versions, check_ins, pauses
@@ -46,12 +47,18 @@ project/
 ├── frontend/
 │   └── src/
 │       ├── api.ts             # Client gọi API & TypeScript types
-│       ├── App.tsx            # Điều hướng 4 tab: Hôm nay, Thói quen, Lịch, Thống kê
+│       ├── App.tsx            # Điều hướng 3 tab (Hôm nay, Thói quen, Lịch) + nút bật/tắt Thống kê & Theme
 │       ├── TodayView.tsx      # Màn hình Hôm nay & check-in
+│       ├── DateOrbHero.tsx    # Thanh hiển thị & chuyển ngày dạng hero
 │       ├── HabitForm.tsx      # Biểu mẫu tạo thói quen
-│       ├── HabitList.tsx      # Danh sách quản lý & popup tạm dừng chọn ngày
+│       ├── HabitList.tsx      # Danh sách quản lý, đổi màu & modal Chỉnh sửa / Tạm dừng / Tiếp tục
 │       ├── CalendarView.tsx   # Lịch tháng & thẻ streak
-│       └── StatsView.tsx      # Màn hình Thống kê & biểu đồ cột Tailwind
+│       ├── StatsView.tsx      # Panel Thống kê & biểu đồ cột Tailwind
+│       ├── DateInput.tsx      # Ô chọn ngày hiển thị chuẩn dd/mm/yyyy
+│       ├── dateUtils.ts       # Tiện ích định dạng ngày dd/mm/yyyy & tháng mm/yyyy
+│       ├── habitColors.ts     # Quản lý bảng màu đại diện cho từng thói quen
+│       ├── LiquidTabs.tsx     # Thanh chuyển tab có hiệu ứng quán tính
+│       └── theme.ts           # Quản lý chuyển đổi Dark / Light theme
 ├── docs/                      # Tài liệu thiết kế
 └── Dockerfile                 # Đóng gói 1 dịch vụ cho triển khai
 ```
@@ -99,7 +106,7 @@ Mở trực tiếp `http://127.0.0.1:8000` (cả Web App và API chạy chung 1 
 
 ```powershell
 cd backend
-# Chạy toàn bộ 164 test tự động (CRUD, engine lịch, check-in, streak, R8/R11, mô phỏng 30 ngày)
+# Chạy toàn bộ 167 test tự động (CRUD, engine lịch, check-in, streak, R8/R11, mô phỏng 30 ngày)
 .\.venv\Scripts\pytest.exe -q
 
 # Chạy kịch bản mô phỏng 30 ngày và in bảng đối chiếu Hệ thống vs. Đáp án tính tay
@@ -119,8 +126,8 @@ npm run build
 | --- | --- | --- |
 | Hệ thống | `GET /health` | Kiểm tra trạng thái server & số lượng thói quen |
 | Thói quen | `POST /habits`, `GET /habits`, `GET /habits/{id}` | Tạo, liệt kê (kèm streak), xem chi tiết lịch & tạm dừng |
-| Cập nhật | `PATCH /habits/{id}`, `PUT /habits/{id}/schedule` | Sửa tên/đơn vị, đổi lịch (tạo phiên bản mới) |
-| Trạng thái | `POST /habits/{id}/pause`, `POST /habits/{id}/resume`, `DELETE /habits/{id}` | Tạm dừng (tùy chọn `start_date`), tiếp tục, xóa mềm |
+| Cập nhật | `PATCH /habits/{id}`, `PUT /habits/{id}/schedule` | Sửa tên/đơn vị/ngày bắt đầu (`created_date`), đổi lịch (tạo phiên bản mới) |
+| Trạng thái | `POST /habits/{id}/pause`, `POST /habits/{id}/resume`, `DELETE /habits/{id}` | Tạm dừng (tùy chọn `start_date`), tiếp tục (tùy chọn `resume_date`), xóa mềm |
 | Hôm nay | `GET /today?date=YYYY-MM-DD` | Danh sách việc cần làm & tỷ lệ hoàn thành trong ngày |
 | Check-in | `POST /habits/{id}/check-ins`, `GET /habits/{id}/check-ins`, `DELETE /check-ins/{id}` | Ghi nhận, xem danh sách, xóa check-in |
 | Lịch & Thống kê | `GET /habits/{id}/calendar?month=YYYY-MM` | Lịch trạng thái theo tháng |
@@ -144,5 +151,4 @@ npm run build
 ```bash
 docker build -t habit-tracker .
 docker run -p 8000:8000 -e DATABASE_URL="sqlite:///./habits.db" habit-tracker
-```
 ```
