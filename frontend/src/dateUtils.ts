@@ -4,6 +4,12 @@ export function isoToday(): string {
   return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`
 }
 
+/** Tháng hiện tại theo giờ máy người dùng dạng YYYY-MM. */
+export function currentYearMonth(): string {
+  const n = new Date()
+  return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}`
+}
+
 /** Chuyển chuỗi ISO YYYY-MM-DD sang dd/mm/yyyy để hiển thị nhất quán. */
 export function formatDate(iso: string): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso)

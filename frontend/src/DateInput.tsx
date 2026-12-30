@@ -56,14 +56,14 @@ export default function DateInput({
         disabled={disabled}
         aria-label={ariaLabel}
         onClick={openPicker}
-        className={`flex w-full items-center justify-between gap-2 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-left text-sm font-medium text-slate-700 hover:bg-slate-50 focus:border-indigo-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 ${buttonClassName}`}
+        className={`surface-input flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-1.5 text-left text-sm font-medium transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 ${buttonClassName}`}
       >
         <span>{value ? formatDate(value) : 'dd/mm/yyyy'}</span>
         <svg
           aria-hidden="true"
           viewBox="0 0 20 20"
           fill="currentColor"
-          className="h-4 w-4 shrink-0 text-slate-400"
+          className="h-4 w-4 shrink-0 text-[var(--text-secondary)]"
         >
           <path
             fillRule="evenodd"
