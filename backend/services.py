@@ -26,9 +26,6 @@ def get_today() -> date:
     return datetime.now(VN_TZ).date()
 
 
-# ---------- Tiện ích ----------
-
-
 def get_habit_or_404(db: Session, habit_id: int) -> Habit:
     habit = db.get(Habit, habit_id)
     if habit is None or habit.deleted_at is not None:
@@ -125,9 +122,6 @@ def list_habits(db: Session, status: HabitStatus | None) -> list[Habit]:
     return list(db.scalars(stmt))
 
 
-# ---------- Ngày 4: sửa và đổi lịch ----------
-
-
 def update_habit(
     db: Session, habit: Habit, data: schemas.HabitUpdate, today: date | None = None
 ) -> Habit:
@@ -205,9 +199,6 @@ def change_schedule(
     return habit
 
 
-# ---------- Ngày 5: tạm dừng, tiếp tục, xóa ----------
-
-
 def pause_habit(
     db: Session, habit: Habit, today: date, start_date: date | None = None
 ) -> Habit:
@@ -253,9 +244,6 @@ def resume_habit(db: Session, habit: Habit, today: date) -> Habit:
 def soft_delete_habit(db: Session, habit: Habit) -> None:
     habit.deleted_at = utcnow()  # không xóa dòng thật: check-in cũ vẫn có chỗ để trỏ tới
     db.commit()
-
-
-# ---------- Tuần 4 + Tuần 5 + Tuần 6: Engine lịch & danh sách hôm nay (R4, R7, R9, R10) ----------
 
 
 def to_plan(habit: Habit) -> eng.Plan:
@@ -312,9 +300,6 @@ def today_list(db: Session, today: date) -> dict:
         "total": len(items),
         "completion_rate": round(done / len(items), 4) if items else 0.0,
     }
-
-
-# ---------- Tuần 5: check-in & lịch tháng (R5, R6) ----------
 
 
 def progress_map(db: Session, habit: Habit, start: date, end: date) -> dict[date, float]:
@@ -430,9 +415,6 @@ def month_calendar(db: Session, habit: Habit, year: int, month: int, today: date
         "missed_days": sum(1 for x in days if x["state"] == "missed"),
         "counted_days": sum(1 for x in days if x["state"] in ("done", "partial", "missed")),
     }
-
-
-# ---------- Tuần 6 + Tuần 7: Streak & thống kê (R7, R8, R9, R11) ----------
 
 
 def _habit_streak(db: Session, habit: Habit, today: date) -> eng.StreakStats:

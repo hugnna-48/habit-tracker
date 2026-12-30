@@ -32,8 +32,6 @@ START_DATE = date(2026, 11, 1)
 END_DATE = date(2026, 11, 30)
 WEEKDAY_VI = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"]
 
-# ---------- 5 thói quen mẫu (khớp Kế hoạch Tuần 4–8) ----------
-
 HABITS_SPEC: list[tuple[str, dict]] = [
     (
         "gym",
@@ -83,14 +81,10 @@ HABITS_SPEC: list[tuple[str, dict]] = [
     ),
 ]
 
-# ---------- Kịch bản check-in cố định theo ngày (1..30/11/2026) ----------
-
 GYM_DONE_DAYS = {2, 4, 9, 11, 13, 23, 25, 27, 30}  # bỏ 06/11; tạm dừng 16..20/11
 RUN_DONE_DAYS = {1, 2, 4, 7, 10, 12, 16, 18, 21, 24, 26, 28, 30}  # tuần 2 chỉ chạy 2/3
 READ_DONE_P1 = {2, 3, 5, 6, 9, 10, 12, 13}  # bỏ 04/11; 11/11 đọc dở 10 trang
 READ_DONE_P2 = {16, 18, 20, 23, 25, 27, 30}  # từ 16/11 đổi T2-4-6, 30 trang
-
-# ---------- Đáp án tính tay tại cuối ngày 30/11/2026 ----------
 
 EXPECTED_FINAL: dict[str, dict] = {
     "gym": {
@@ -253,11 +247,9 @@ def run_simulation() -> SimulationResult:
                 assert r.status_code == 200
                 events.append("Resume Tập gym")
 
-            # 1. Tập gym
             if day_num in GYM_DONE_DAYS:
                 assert client.post(f"/habits/{habit_ids['gym']}/check-ins", json={}).status_code == 201
 
-            # 2. Uống nước (nhiều check-in cộng dồn)
             for val in _water_checkins_for_day(day_num):
                 assert (
                     client.post(
@@ -267,11 +259,9 @@ def run_simulation() -> SimulationResult:
                     == 201
                 )
 
-            # 3. Chạy bộ
             if day_num in RUN_DONE_DAYS:
                 assert client.post(f"/habits/{habit_ids['run']}/check-ins", json={}).status_code == 201
 
-            # 4. Đọc sách
             if day_num in READ_DONE_P1:
                 assert (
                     client.post(f"/habits/{habit_ids['read']}/check-ins", json={"value": 20}).status_code
@@ -288,10 +278,8 @@ def run_simulation() -> SimulationResult:
                     == 201
                 )
 
-            # 5. Thiền (30/30)
             assert client.post(f"/habits/{habit_ids['meditate']}/check-ins", json={}).status_code == 201
 
-            # Ghi nhận trạng thái cuối ngày từ /today
             today_resp = client.get("/today")
             assert today_resp.status_code == 200
             body = today_resp.json()

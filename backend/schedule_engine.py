@@ -137,9 +137,6 @@ def completion_rate(infos: list[DayInfo]) -> float:
     return sum(1 for i in needed if i.done) / len(needed)
 
 
-# ---------- Tuần 6: Streak, kỷ lục và tỷ lệ hoàn thành (R7, R9) ----------
-
-
 @dataclass(frozen=True)
 class StreakStats:
     unit: str               # "day" | "week"
@@ -294,9 +291,6 @@ def compute_streaks(
         due_count=due,
         completion_rate=rate,
     )
-
-
-# ---------- Tuần 7: Thống kê tuần, tháng và từng thói quen (R8, R11) ----------
 
 
 @dataclass(frozen=True)
