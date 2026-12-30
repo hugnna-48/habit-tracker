@@ -305,7 +305,6 @@ export default function HabitList({ habits, onUpdated, onPause, onResume, onDele
         })}
       </ul>
 
-      {/* Modal chỉnh sửa thói quen */}
       {editTarget && (
         <div
           role="dialog"
@@ -461,7 +460,6 @@ export default function HabitList({ habits, onUpdated, onPause, onResume, onDele
         </div>
       )}
 
-      {/* Modal chọn ngày tạm dừng */}
       {pauseTarget && (
         <div
           role="dialog"

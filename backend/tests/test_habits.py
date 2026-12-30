@@ -353,7 +353,7 @@ def test_cannot_pause_or_change_deleted_habit(client):
     assert client.put(f"/habits/{h['id']}/schedule", json=GYM["schedule"]).status_code == 404
 
 
-# ---------- Tuần 4: /today ----------
+# /today
 
 
 def test_today_lists_only_due_habits(client, clock):

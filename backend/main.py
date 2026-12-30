@@ -32,9 +32,6 @@ def health(db: Session = Depends(get_db)):
     return {"status": "ok", "habits": db.scalar(select(func.count(Habit.id)))}
 
 
-# ---------- Ngày 2: tạo ----------
-
-
 @app.post("/habits", response_model=schemas.HabitOut, status_code=201)
 def create_habit(
     data: schemas.HabitCreate,
@@ -66,9 +63,6 @@ def get_habit(
     return services.to_detail(habit, services._habit_streak(db, habit, today))
 
 
-# ---------- Ngày 4: sửa và đổi lịch ----------
-
-
 @app.patch("/habits/{habit_id}", response_model=schemas.HabitOut)
 def update_habit(
     habit_id: int,
@@ -89,9 +83,6 @@ def change_schedule(
 ):
     habit = services.get_habit_or_404(db, habit_id)
     return services.to_detail(services.change_schedule(db, habit, data, today))
-
-
-# ---------- Ngày 5: tạm dừng, tiếp tục, xóa ----------
 
 
 @app.post("/habits/{habit_id}/pause", response_model=schemas.HabitDetail)
@@ -120,9 +111,6 @@ def resume_habit(
 def delete_habit(habit_id: int, db: Session = Depends(get_db)):
     services.soft_delete_habit(db, services.get_habit_or_404(db, habit_id))
     return Response(status_code=204)
-
-
-# ---------- Tuần 4 + Tuần 5: /today, check-in, lịch tháng ----------
 
 
 @app.get("/today")
@@ -181,9 +169,6 @@ def month_calendar(
     return services.month_calendar(db, habit, year, mon, today)
 
 
-# ---------- Tuần 6 + Tuần 7: Streak & thống kê (R7, R8, R9, R11) ----------
-
-
 @app.get("/habits/{habit_id}/stats", response_model=schemas.HabitStatsOut)
 def habit_stats(
     habit_id: int,
@@ -205,8 +190,6 @@ def stats_summary(
 ):
     return services.stats_summary(db, period, day or today, today)
 
-
-# ---------- Tuần 8: Phục vụ giao diện build tĩnh (frontend/dist) ----------
 
 DIST_DIR = Path(__file__).resolve().parent.parent / "frontend" / "dist"
 if DIST_DIR.is_dir():

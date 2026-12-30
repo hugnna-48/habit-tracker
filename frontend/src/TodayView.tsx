@@ -88,7 +88,6 @@ function Row({ item, logs, busy, isFuture, onAdd, onUndoBinary, onDeleteLog }: R
             )}
           </p>
 
-          {/* Huy hiệu Chuỗi & Kỷ lục (Tuần 6) */}
           <div className="flex flex-wrap items-center gap-1.5 pt-0.5 text-xs">
             <span className="rounded-full bg-orange-50 px-2 py-0.5 font-medium text-orange-700">
               Chuỗi: {item.current_streak} {unitLabel}
@@ -158,12 +157,10 @@ function Row({ item, logs, busy, isFuture, onAdd, onUndoBinary, onDeleteLog }: R
         )}
       </div>
 
-      {/* Thanh tiến độ */}
       <div className="h-2 overflow-hidden rounded-full bg-slate-100">
         <div className={`h-full transition-all ${barColor}`} style={{ width: `${pct}%` }} />
       </div>
 
-      {/* Nút cộng nhanh & lịch sử ghi trong ngày cho định lượng */}
       {quant && (
         <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
           <div className="flex flex-wrap items-center gap-1.5">
@@ -282,7 +279,6 @@ export default function TodayView({ date, onDateChange }: TodayViewProps) {
 
   return (
     <section className="space-y-4">
-      {/* Thanh chuyển ngày */}
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white p-3 shadow-xs">
         <div className="flex items-center gap-1.5">
           <button
@@ -339,7 +335,6 @@ export default function TodayView({ date, onDateChange }: TodayViewProps) {
 
       {data && (
         <>
-          {/* Thẻ tóm tắt tiến độ trong ngày */}
           <div className="space-y-2 rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
             <div className="flex items-center justify-between text-sm">
               <span className="font-medium text-slate-700">

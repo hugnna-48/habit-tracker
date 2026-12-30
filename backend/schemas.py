@@ -14,9 +14,6 @@ def check_target(habit_type: HabitType, target_value: float | None) -> None:
         raise ValueError("Thói quen nhị phân không có target_value")
 
 
-# ---------- Dữ liệu vào ----------
-
-
 class ScheduleIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -94,9 +91,6 @@ class PauseCreate(BaseModel):
     start_date: date | None = None
 
 
-# ---------- Dữ liệu ra ----------
-
-
 class ScheduleOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -146,8 +140,6 @@ class HabitDetail(HabitOut):
     pauses: list[PauseOut] = []
 
 
-# ---------- Tuần 5: check-in ----------
-
 Day = date  # tên `date` bị trường cùng tên che trong lớp bên dưới
 
 
@@ -171,8 +163,6 @@ class CheckInOut(BaseModel):
     day_progress: float = 0.0  # tiến độ cả ngày sau khi ghi
     day_done: bool = False
 
-
-# ---------- Tuần 6 + Tuần 7: Streak & thống kê (R7, R8, R9, R11) ----------
 
 PeriodKind = Literal["week", "month"]
 
